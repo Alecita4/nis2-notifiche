@@ -1,0 +1,196 @@
+/* Stile essenziale dell'applicazione */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, Arial, sans-serif;
+    color: #1f2933;
+    background: #f5f7fa;
+}
+
+header {
+    background: #1f3a5f;
+    color: #fff;
+    padding: 12px 24px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+header a {
+    color: #fff;
+    text-decoration: none;
+}
+
+header .avviso {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+main {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pulsante, button {
+    display: inline-block;
+    background: #1f3a5f;
+    color: #fff;
+    border: 0;
+    padding: 8px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.pulsante.secondario {
+    background: #e4e7eb;
+    color: #1f2933;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e4e7eb;
+}
+
+th {
+    background: #e4e7eb;
+}
+
+.riquadro {
+    background: #fff;
+    border: 1px solid #e4e7eb;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 6px 12px;
+    margin: 0;
+}
+
+dt {
+    font-weight: 600;
+}
+
+dd {
+    margin: 0;
+}
+
+fieldset {
+    background: #fff;
+    border: 1px solid #e4e7eb;
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+legend {
+    font-weight: 600;
+}
+
+label {
+    display: block;
+    margin: 8px 0;
+}
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    margin-top: 4px;
+    font: inherit;
+}
+
+input[type=checkbox] {
+    display: inline;
+    width: auto;
+}
+
+.stato {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    background: #e4e7eb;
+}
+
+.stato.significativo {
+    background: #fde2e1;
+    color: #9b1c1c;
+}
+
+.stato.non_significativo {
+    background: #def7ec;
+    color: #03543f;
+}
+
+.stato.chiuso {
+    background: #e1effe;
+    color: #1e429f;
+}
+
+.messaggio {
+    background: #def7ec;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.errore {
+    background: #fde2e1;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.scaduta {
+    color: #9b1c1c;
+    font-weight: 600;
+    /* Schede di navigazione fra gli adempimenti */
+
+    .schede {
+        display: flex;
+        gap: 4px;
+        margin: 12px 0 16px;
+        border-bottom: 2px solid #1f3a5f;
+    }
+
+    .schede a {
+        padding: 8px 14px;
+        text-decoration: none;
+        color: #1f3a5f;
+        background: #e4e7eb;
+        border-radius: 4px 4px 0 0;
+    }
+
+    .schede a.attiva {
+        background: #1f3a5f;
+        color: #fff;
+    }
+
+    .azioni {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+}

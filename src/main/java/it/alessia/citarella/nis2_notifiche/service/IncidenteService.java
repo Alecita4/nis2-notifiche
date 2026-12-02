@@ -70,6 +70,7 @@ public class IncidenteService {
     @Transactional
     public Incidente salvaBozza(Long id, TipoDocumento fase, DatiIncidente dati) {
         Incidente incidente = trova(id);
+        verificaFaseDisponibile(incidente, fase);
         applicaGruppoPreNotifica(dati, incidente);
         if (fase == TipoDocumento.NOTIFICA || fase == TipoDocumento.RELAZIONE_FINALE) {
             incidente.setDescrizioneImpatto(dati.getDescrizioneImpatto());
@@ -157,5 +158,23 @@ public class IncidenteService {
     @Transactional(readOnly = true)
     public List<Servizio> servizi() {
         return serviziRepo.findAll(Sort.by("codice"));
+    }
+
+    /**
+     * Il flusso di notifica è attivo se l'incidente è significativo (o già chiuso).
+     */
+    public boolean flussoAttivo(Incidente incidente) {
+        return incidente.getStato() == StatoIncidente.SIGNIFICATIVO
+                || incidente.getStato() == StatoIncidente.CHIUSO;
+    }
+
+    /**
+     * Notifica e relazione finale sono disponibili solo con il flusso attivo.
+     */
+    public void verificaFaseDisponibile(Incidente incidente, TipoDocumento fase) {
+        if (fase != TipoDocumento.PRE_NOTIFICA && !flussoAttivo(incidente)) {
+            throw new IllegalStateException("L'incidente non è significativo: "
+                    + fase.getEtichetta() + " non disponibile");
+        }
     }
 }

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments :: head(${fase.etichetta} + ' – incidente ' + ${incidente.id})}"></head>
+<body>
+<header th:replace="~{fragments :: intestazione}"></header>
+
+<main th:with="formato='dd/MM/yyyy HH:mm',
+               mostraNotifica=${fase.name() != 'PRE_NOTIFICA'},
+               mostraRelazione=${fase.name() == 'RELAZIONE_FINALE'}">
+
+    <p class="messaggio" th:if="${messaggio}" th:text="${messaggio}">Messaggio</p>
+    <p class="errore" th:if="${errore}" th:text="${errore}">Errore</p>
+
+    <div class="barra">
+        <h2>
+            <span th:text="${fase.etichetta}">Pre-notifica</span> –
+            incidente n. <span th:text="${incidente.id}">1</span>
+        </h2>
+        <span class="stato" th:classappend="${#strings.toLowerCase(incidente.stato.name())}"
+              th:text="${incidente.stato}">STATO</span>
+    </div>
+
+    <!-- Navigazione fra i tre adempimenti -->
+    <nav class="schede">
+        <a th:each="f : ${fasi}"
+           th:if="${f.name() == 'PRE_NOTIFICA' or flussoAttivo}"
+           th:href="@{/incidenti/{id}/{p}(id=${incidente.id}, p=${f.percorso})}"
+           th:text="${f.etichetta}"
+           th:classappend="${f == fase} ? 'attiva'">Fase</a>
+    </nav>
+
+    <!-- Avviso se il flusso non è attivo -->
+    <p class="errore" th:unless="${flussoAttivo}">
+        L'incidente non è significativo: puoi aggiornare i dati e le grandezze.
+        Se una regola risulterà soddisfatta, il flusso di notifica si attiverà.
+    </p>
+
+    <!-- Scadenza della fase corrente -->
+    <p th:if="${flussoAttivo}">
+        <strong>Scadenza:</strong>
+        <span th:if="${fase.name() == 'PRE_NOTIFICA'}"
+              th:text="${#temporals.format(scadenze.preNotifica(), formato)}"></span>
+        <span th:if="${fase.name() == 'NOTIFICA'}"
+              th:text="${#temporals.format(scadenze.notifica(), formato)}"></span>
+        <span th:if="${fase.name() == 'RELAZIONE_FINALE' and scadenze.relazioneFinale() != null}"
+              th:text="${#temporals.format(scadenze.relazioneFinale(), formato)}"></span>
+        <span th:if="${fase.name() == 'RELAZIONE_FINALE' and scadenze.relazioneFinale() == null}">
+            un mese dall'invio della notifica</span>
+    </p>
+
+    <form th:action="@{/incidenti/{id}/{p}(id=${incidente.id}, p=${fase.percorso})}"
+          th:object="${dati}" method="post">
+
+        <!-- ===== GRUPPO PRE-NOTIFICA (sempre visibile) ===== -->
+        <fieldset>
+            <legend>Dati iniziali</legend>
+            <label>Servizio coinvolto
+                <select th:field="*{servizioId}" required>
+                    <option th:each="s : ${servizi}" th:value="${s.id}"
+                            th:text="${s.codice + ' – ' + s.nome}">S1
+                    </option>
+                </select>
+            </label>
+            <label>Data e ora di conoscenza
+                <input type="datetime-local" th:field="*{dataOraConoscenza}" required>
+            </label>
+            <label>Data e ora di inizio dell'incidente (se nota)
+                <input type="datetime-local" th:field="*{dataOraInizio}">
+            </label>
+            <label>Descrizione sintetica
+                <textarea th:field="*{descrizioneSintetica}" rows="3"></textarea>
+            </label>
+            <label>Si sospetta un atto illegittimo o malevolo?
+                <select th:field="*{sospettoMalevolo}">
+                    <option value="">—</option>
+                    <option th:each="r : ${risposte}" th:value="${r}" th:text="${r.etichetta}">Sì</option>
+                </select>
+            </label>
+            <label>Possibile impatto transfrontaliero?
+                <select th:field="*{impattoTransfrontaliero}">
+                    <option value="">—</option>
+                    <option th:each="r : ${risposte}" th:value="${r}" th:text="${r.etichetta}">Sì</option>
+                </select>
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Referente</legend>
+            <label>Nome e cognome <input type="text" th:field="*{referenteNome}"></label>
+            <label>E-mail <input type="email" th:field="*{referenteEmail}"></label>
+            <label>Telefono <input type="tel" th:field="*{referenteTelefono}"></label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Grandezze per la valutazione di significatività (R1–R3)</legend>
+            <label>Minuti di indisponibilità totale
+                <input type="number" min="0" th:field="*{minutiIndisponibilita}">
+            </label>
+            <label>Utenti con servizio degradato
+                <input type="number" min="0" th:field="*{utentiDegradati}">
+            </label>
+            <label>Minuti di degrado
+                <input type="number" min="0" th:field="*{minutiDegrado}">
+            </label>
+            <label><input type="checkbox" th:field="*{datiCompromessi}"> Dati compromessi</label>
+            <label>Utenti con dati compromessi
+                <input type="number" min="0" th:field="*{utentiDatiCompromessi}">
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Classificazione (Tassonomia Cyber ACN)</legend>
+            <label>Tipo di minaccia
+                <select th:field="*{tipoMinacciaId}">
+                    <option value="">— non ancora definito —</option>
+                    <optgroup th:each="gruppo : ${tipiMinaccia}" th:label="${gruppo.key}">
+                        <option th:each="v : ${gruppo.value}" th:value="${v.id}"
+                                th:text="${v.nome + ' (' + v.codice + ')'}"
+                                th:title="${v.descrizione}">Valore
+                        </option>
+                    </optgroup>
+                </select>
+            </label>
+            <label>Impatto
+                <select th:field="*{impattoId}">
+                    <option value="">— non ancora definito —</option>
+                    <option th:each="v : ${impatti}" th:value="${v.id}"
+                            th:text="${v.nome + ' (' + v.codice + ')'}"
+                            th:title="${v.descrizione}">Valore
+                    </option>
+                </select>
+            </label>
+            <label>Severità
+                <select th:field="*{severitaId}">
+                    <option value="">— non ancora definita —</option>
+                    <option th:each="v : ${livelliSeverita}" th:value="${v.id}"
+                            th:text="${v.nome + ' (' + v.codice + ')'}"
+                            th:title="${v.descrizione}">Valore
+                    </option>
+                </select>
+            </label>
+        </fieldset>
+
+        <!-- ===== GRUPPO NOTIFICA ===== -->
+        <fieldset th:if="${mostraNotifica}">
+            <legend>Notifica: valutazione iniziale</legend>
+            <label>Descrizione dell'impatto
+                <textarea th:field="*{descrizioneImpatto}" rows="4"></textarea>
+            </label>
+            <label>Indicatori di compromissione (se disponibili)
+                <textarea th:field="*{indicatoriCompromissione}" rows="4"
+                          placeholder="Es. indirizzi IP, domini, hash di file malevoli"></textarea>
+            </label>
+        </fieldset>
+
+        <!-- ===== GRUPPO RELAZIONE FINALE ===== -->
+        <fieldset th:if="${mostraRelazione}">
+            <legend>Relazione finale</legend>
+            <label>Descrizione dettagliata dell'incidente
+                <textarea th:field="*{descrizioneDettagliata}" rows="5"></textarea>
+            </label>
+            <label>Tipo di minaccia o causa originaria (root cause)
+                <textarea th:field="*{causaOriginaria}" rows="4"></textarea>
+            </label>
+            <label>Misure di attenuazione adottate
+                <textarea th:field="*{misureAdottate}" rows="4"></textarea>
+            </label>
+            <label>Misure di attenuazione in corso
+                <textarea th:field="*{misureInCorso}" rows="4"></textarea>
+            </label>
+        </fieldset>
+
+        <button type="submit">Salva bozza</button>
+        <a class="pulsante secondario" th:href="@{/incidenti/{id}(id=${incidente.id})}">← Torna al dettaglio</a>
+    </form>
+</main>
+</body>
+</html>

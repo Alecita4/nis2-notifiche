@@ -71,10 +71,19 @@
         </dl>
     </div>
 
-    <!-- Adempimenti: i pulsanti si attiveranno nella 6C -->
-    <div class="riquadro" th:if="${esito.significativo()}">
+    <!-- Adempimenti -->
+    <div class="riquadro">
         <h3>Adempimenti</h3>
-        <p>Pre-notifica, notifica e relazione finale: disponibili nel prossimo passo.</p>
+        <div class="azioni" th:if="${esito.significativo()}">
+            <a class="pulsante" th:href="@{/incidenti/{id}/pre-notifica(id=${incidente.id})}">Pre-notifica</a>
+            <a class="pulsante" th:href="@{/incidenti/{id}/notifica(id=${incidente.id})}">Notifica</a>
+            <a class="pulsante" th:href="@{/incidenti/{id}/relazione-finale(id=${incidente.id})}">Relazione finale</a>
+        </div>
+        <div th:unless="${esito.significativo()}">
+            <p>Il flusso di notifica non è attivo. Puoi aggiornare i dati e le grandezze dell'incidente.</p>
+            <a class="pulsante secondario" th:href="@{/incidenti/{id}/pre-notifica(id=${incidente.id})}">Aggiorna i
+                dati</a>
+        </div>
     </div>
 
     <a class="pulsante secondario" th:href="@{/incidenti}">← Torna all'elenco</a>
