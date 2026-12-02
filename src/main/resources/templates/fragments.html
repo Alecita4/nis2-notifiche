@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+
+<head th:fragment="head(titolo)">
+    <meta charset="UTF-8">
+    <title th:text="${titolo} + ' – Notifiche NIS2'">Notifiche NIS2</title>
+    <link rel="stylesheet" th:href="@{/css/stile.css}">
+</head>
+
+<body>
+<header th:fragment="intestazione">
+    <h1><a th:href="@{/incidenti}">NuvolaPMI · Notifiche incidenti NIS2</a></h1>
+    <p class="avviso">Ambiente dimostrativo: nessun invio reale al CSIRT Italia</p>
+</header>
+</body>
+</html>

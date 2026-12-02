@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments :: head('Incidente ' + ${incidente.id})}"></head>
+<body>
+<header th:replace="~{fragments :: intestazione}"></header>
+
+<main th:with="formato='dd/MM/yyyy HH:mm'">
+    <p class="messaggio" th:if="${messaggio}" th:text="${messaggio}">Messaggio</p>
+
+    <div class="barra">
+        <h2>Incidente n. <span th:text="${incidente.id}">1</span></h2>
+        <span class="stato" th:classappend="${#strings.toLowerCase(incidente.stato.name())}"
+              th:text="${incidente.stato}">STATO</span>
+    </div>
+
+    <!-- Valutazione di significatività -->
+    <div class="riquadro">
+        <h3>Valutazione di significatività</h3>
+        <p th:if="${esito.significativo()}">
+            <strong>Incidente significativo.</strong>
+            Regole soddisfatte: <span th:text="${#strings.listJoin(esito.regoleAttivate(), ', ')}">R1</span>.
+            Il flusso di notifica al CSIRT Italia è attivo.
+        </p>
+        <p th:unless="${esito.significativo()}">
+            <strong>Incidente non significativo.</strong>
+            Nessuna regola soddisfatta: il flusso di notifica non si attiva.
+        </p>
+    </div>
+
+    <!-- Scadenze (VT-01, VT-02, VT-03) -->
+    <div class="riquadro" th:if="${esito.significativo()}">
+        <h3>Scadenze</h3>
+        <table>
+            <tr>
+                <th>Pre-notifica (24 ore)</th>
+                <td th:text="${#temporals.format(scadenze.preNotifica(), formato)}"></td>
+                <td><span class="scaduta" th:if="${scadenze.preNotifica().isBefore(adesso)}">Scaduta</span></td>
+            </tr>
+            <tr>
+                <th>Notifica (72 ore)</th>
+                <td th:text="${#temporals.format(scadenze.notifica(), formato)}"></td>
+                <td><span class="scaduta" th:if="${scadenze.notifica().isBefore(adesso)}">Scaduta</span></td>
+            </tr>
+            <tr>
+                <th>Relazione finale (1 mese dalla notifica)</th>
+                <td th:if="${scadenze.relazioneFinale() == null}" colspan="2">Calcolata dopo l'invio della notifica</td>
+                <td th:if="${scadenze.relazioneFinale() != null}"
+                    th:text="${#temporals.format(scadenze.relazioneFinale(), formato)}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Dati dell'incidente -->
+    <div class="riquadro">
+        <h3>Dati</h3>
+        <dl>
+            <dt>Servizio</dt>
+            <dd th:text="${incidente.servizio.codice + ' – ' + incidente.servizio.nome}"></dd>
+            <dt>Conoscenza</dt>
+            <dd th:text="${#temporals.format(incidente.dataOraConoscenza, formato)}"></dd>
+            <dt>Descrizione</dt>
+            <dd th:text="${incidente.descrizioneSintetica} ?: '—'"></dd>
+            <dt>Referente</dt>
+            <dd th:text="${incidente.referenteNome} ?: '—'"></dd>
+            <dt>Minuti di indisponibilità</dt>
+            <dd th:text="${incidente.minutiIndisponibilita} ?: '—'"></dd>
+            <dt>Utenti degradati / minuti</dt>
+            <dd th:text="${(incidente.utentiDegradati ?: '—') + ' / ' + (incidente.minutiDegrado ?: '—')}"></dd>
+            <dt>Dati compromessi</dt>
+            <dd th:text="${incidente.datiCompromessi} ? 'Sì (' + ${incidente.utentiDatiCompromessi} + ' utenti)' : 'No'"></dd>
+        </dl>
+    </div>
+
+    <!-- Adempimenti: i pulsanti si attiveranno nella 6C -->
+    <div class="riquadro" th:if="${esito.significativo()}">
+        <h3>Adempimenti</h3>
+        <p>Pre-notifica, notifica e relazione finale: disponibili nel prossimo passo.</p>
+    </div>
+
+    <a class="pulsante secondario" th:href="@{/incidenti}">← Torna all'elenco</a>
+</main>
+</body>
+</html>

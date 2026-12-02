@@ -1,10 +1,15 @@
 package it.alessia.citarella.nis2_notifiche.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "documento")
+@Getter
+@Setter
 public class Documento {
 
     @Id
@@ -25,68 +30,4 @@ public class Documento {
     private String contenutoJson;
     private String hashSha256;
     private LocalDateTime trasmessoIl;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Incidente getIncidente() {
-        return incidente;
-    }
-
-    public void setIncidente(Incidente incidente) {
-        this.incidente = incidente;
-    }
-
-    public TipoDocumento getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(TipoDocumento tipo) {
-        this.tipo = tipo;
-    }
-
-    public StatoDocumento getStato() {
-        return stato;
-    }
-
-    public void setStato(StatoDocumento stato) {
-        this.stato = stato;
-    }
-
-    public Integer getVersione() {
-        return versione;
-    }
-
-    public void setVersione(Integer versione) {
-        this.versione = versione;
-    }
-
-    public String getContenutoJson() {
-        return contenutoJson;
-    }
-
-    public void setContenutoJson(String contenutoJson) {
-        this.contenutoJson = contenutoJson;
-    }
-
-    public String getHashSha256() {
-        return hashSha256;
-    }
-
-    public void setHashSha256(String hashSha256) {
-        this.hashSha256 = hashSha256;
-    }
-
-    public LocalDateTime getTrasmessoIl() {
-        return trasmessoIl;
-    }
-
-    public void setTrasmessoIl(LocalDateTime trasmessoIl) {
-        this.trasmessoIl = trasmessoIl;
-    }
 }

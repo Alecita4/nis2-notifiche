@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments :: head('Errore')}"></head>
+<body>
+<header th:replace="~{fragments :: intestazione}"></header>
+<main>
+    <h2>Operazione non riuscita</h2>
+    <p class="errore" th:text="${errore}">Messaggio di errore</p>
+    <a class="pulsante secondario" th:href="@{/incidenti}">← Torna all'elenco</a>
+</main>
+</body>
+</html>

@@ -27,13 +27,17 @@ public class ValutatoreSignificativita {
         this.incidentiRepo = incidentiRepo;
     }
 
-    /** Valuta l'incidente senza modificarlo. */
+    /**
+     * Valuta l'incidente senza modificarlo.
+     */
     @Transactional(readOnly = true)
     public EsitoValutazione valuta(Incidente incidente) {
         return applicaRegole(incidente, regoleRepo.findByAttivaTrueOrderByCodice());
     }
 
-    /** Valuta l'incidente e ne aggiorna lo stato: SIGNIFICATIVO attiva il flusso di notifica. */
+    /**
+     * Valuta l'incidente e ne aggiorna lo stato: SIGNIFICATIVO attiva il flusso di notifica.
+     */
     @Transactional
     public EsitoValutazione valutaEAggiorna(Incidente incidente) {
         EsitoValutazione esito = valuta(incidente);

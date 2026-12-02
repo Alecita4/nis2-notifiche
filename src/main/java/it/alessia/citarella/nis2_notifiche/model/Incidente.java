@@ -1,10 +1,15 @@
 package it.alessia.citarella.nis2_notifiche.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "incidente")
+@Getter
+@Setter
 public class Incidente {
 
     @Id
@@ -44,9 +49,20 @@ public class Incidente {
     private Boolean datiCompromessi;
     private Integer utentiDatiCompromessi;
 
+    // classificazione (TC-ACN)
+    @ManyToOne
+    @JoinColumn(name = "tipo_minaccia_id")
+    private VoceTassonomia tipoMinaccia;
+
+    @ManyToOne
+    @JoinColumn(name = "impatto_id")
+    private VoceTassonomia impatto;
+
+    @ManyToOne
+    @JoinColumn(name = "severita_id")
+    private VoceTassonomia severita;
+
     // notifica
-    @Enumerated(EnumType.STRING)
-    private Gravita gravita;
     private String descrizioneImpatto;
     private String indicatoriCompromissione;
 
@@ -62,205 +78,5 @@ public class Incidente {
         if (stato == null) {
             stato = StatoIncidente.REGISTRATO;
         }
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Servizio getServizio() {
-        return servizio;
-    }
-
-    public void setServizio(Servizio servizio) {
-        this.servizio = servizio;
-    }
-
-    public StatoIncidente getStato() {
-        return stato;
-    }
-
-    public void setStato(StatoIncidente stato) {
-        this.stato = stato;
-    }
-
-    public Boolean getSignificativo() {
-        return significativo;
-    }
-
-    public void setSignificativo(Boolean significativo) {
-        this.significativo = significativo;
-    }
-
-    public LocalDateTime getCreatoIl() {
-        return creatoIl;
-    }
-
-    public void setCreatoIl(LocalDateTime creatoIl) {
-        this.creatoIl = creatoIl;
-    }
-
-    public String getReferenteNome() {
-        return referenteNome;
-    }
-
-    public void setReferenteNome(String referenteNome) {
-        this.referenteNome = referenteNome;
-    }
-
-    public String getReferenteEmail() {
-        return referenteEmail;
-    }
-
-    public void setReferenteEmail(String referenteEmail) {
-        this.referenteEmail = referenteEmail;
-    }
-
-    public String getReferenteTelefono() {
-        return referenteTelefono;
-    }
-
-    public void setReferenteTelefono(String referenteTelefono) {
-        this.referenteTelefono = referenteTelefono;
-    }
-
-    public LocalDateTime getDataOraConoscenza() {
-        return dataOraConoscenza;
-    }
-
-    public void setDataOraConoscenza(LocalDateTime dataOraConoscenza) {
-        this.dataOraConoscenza = dataOraConoscenza;
-    }
-
-    public LocalDateTime getDataOraInizio() {
-        return dataOraInizio;
-    }
-
-    public void setDataOraInizio(LocalDateTime dataOraInizio) {
-        this.dataOraInizio = dataOraInizio;
-    }
-
-    public String getDescrizioneSintetica() {
-        return descrizioneSintetica;
-    }
-
-    public void setDescrizioneSintetica(String descrizioneSintetica) {
-        this.descrizioneSintetica = descrizioneSintetica;
-    }
-
-    public Risposta getSospettoMalevolo() {
-        return sospettoMalevolo;
-    }
-
-    public void setSospettoMalevolo(Risposta sospettoMalevolo) {
-        this.sospettoMalevolo = sospettoMalevolo;
-    }
-
-    public Risposta getImpattoTransfrontaliero() {
-        return impattoTransfrontaliero;
-    }
-
-    public void setImpattoTransfrontaliero(Risposta impattoTransfrontaliero) {
-        this.impattoTransfrontaliero = impattoTransfrontaliero;
-    }
-
-    public Integer getMinutiIndisponibilita() {
-        return minutiIndisponibilita;
-    }
-
-    public void setMinutiIndisponibilita(Integer minutiIndisponibilita) {
-        this.minutiIndisponibilita = minutiIndisponibilita;
-    }
-
-    public Integer getUtentiDegradati() {
-        return utentiDegradati;
-    }
-
-    public void setUtentiDegradati(Integer utentiDegradati) {
-        this.utentiDegradati = utentiDegradati;
-    }
-
-    public Integer getMinutiDegrado() {
-        return minutiDegrado;
-    }
-
-    public void setMinutiDegrado(Integer minutiDegrado) {
-        this.minutiDegrado = minutiDegrado;
-    }
-
-    public Boolean getDatiCompromessi() {
-        return datiCompromessi;
-    }
-
-    public void setDatiCompromessi(Boolean datiCompromessi) {
-        this.datiCompromessi = datiCompromessi;
-    }
-
-    public Integer getUtentiDatiCompromessi() {
-        return utentiDatiCompromessi;
-    }
-
-    public void setUtentiDatiCompromessi(Integer utentiDatiCompromessi) {
-        this.utentiDatiCompromessi = utentiDatiCompromessi;
-    }
-
-    public Gravita getGravita() {
-        return gravita;
-    }
-
-    public void setGravita(Gravita gravita) {
-        this.gravita = gravita;
-    }
-
-    public String getDescrizioneImpatto() {
-        return descrizioneImpatto;
-    }
-
-    public void setDescrizioneImpatto(String descrizioneImpatto) {
-        this.descrizioneImpatto = descrizioneImpatto;
-    }
-
-    public String getIndicatoriCompromissione() {
-        return indicatoriCompromissione;
-    }
-
-    public void setIndicatoriCompromissione(String indicatoriCompromissione) {
-        this.indicatoriCompromissione = indicatoriCompromissione;
-    }
-
-    public String getDescrizioneDettagliata() {
-        return descrizioneDettagliata;
-    }
-
-    public void setDescrizioneDettagliata(String descrizioneDettagliata) {
-        this.descrizioneDettagliata = descrizioneDettagliata;
-    }
-
-    public String getCausaOriginaria() {
-        return causaOriginaria;
-    }
-
-    public void setCausaOriginaria(String causaOriginaria) {
-        this.causaOriginaria = causaOriginaria;
-    }
-
-    public String getMisureAdottate() {
-        return misureAdottate;
-    }
-
-    public void setMisureAdottate(String misureAdottate) {
-        this.misureAdottate = misureAdottate;
-    }
-
-    public String getMisureInCorso() {
-        return misureInCorso;
-    }
-
-    public void setMisureInCorso(String misureInCorso) {
-        this.misureInCorso = misureInCorso;
     }
 }

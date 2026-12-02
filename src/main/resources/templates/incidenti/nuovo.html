@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments :: head('Nuovo incidente')}"></head>
+<body>
+<header th:replace="~{fragments :: intestazione}"></header>
+
+<main>
+    <h2>Nuovo incidente</h2>
+    <p class="errore" th:if="${errore}" th:text="${errore}">Errore</p>
+
+    <form th:action="@{/incidenti}" th:object="${dati}" method="post">
+
+        <fieldset>
+            <legend>Dati iniziali</legend>
+            <label>Servizio coinvolto
+                <select th:field="*{servizioId}" required>
+                    <option value="">— scegli —</option>
+                    <option th:each="s : ${servizi}" th:value="${s.id}"
+                            th:text="${s.codice + ' – ' + s.nome + ' (' + s.utentiTotali + ' utenti)'}">S1
+                    </option>
+                </select>
+            </label>
+            <label>Data e ora in cui si è avuta conoscenza dell'incidente
+                <input type="datetime-local" th:field="*{dataOraConoscenza}" required>
+            </label>
+            <label>Descrizione sintetica
+                <textarea th:field="*{descrizioneSintetica}" rows="3"></textarea>
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Referente</legend>
+            <label>Nome e cognome <input type="text" th:field="*{referenteNome}"></label>
+            <label>E-mail <input type="email" th:field="*{referenteEmail}"></label>
+            <label>Telefono <input type="tel" th:field="*{referenteTelefono}"></label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Grandezze per la valutazione di significatività (regole R1–R3)</legend>
+            <label>Minuti di indisponibilità totale del servizio
+                <input type="number" min="0" th:field="*{minutiIndisponibilita}">
+            </label>
+            <label>Utenti con servizio degradato
+                <input type="number" min="0" th:field="*{utentiDegradati}">
+            </label>
+            <label>Minuti di degrado
+                <input type="number" min="0" th:field="*{minutiDegrado}">
+            </label>
+            <label><input type="checkbox" th:field="*{datiCompromessi}"> Dati compromessi</label>
+            <label>Utenti con dati compromessi
+                <input type="number" min="0" th:field="*{utentiDatiCompromessi}">
+            </label>
+        </fieldset>
+
+        <button type="submit">Registra e valuta</button>
+        <a class="pulsante secondario" th:href="@{/incidenti}">Annulla</a>
+    </form>
+</main>
+</body>
+</html>

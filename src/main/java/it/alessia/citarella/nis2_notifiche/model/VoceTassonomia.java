@@ -1,9 +1,13 @@
 package it.alessia.citarella.nis2_notifiche.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "voce_tassonomia")
+@Getter
+@Setter
 public class VoceTassonomia {
 
     @Id
@@ -24,62 +28,4 @@ public class VoceTassonomia {
     @ManyToOne
     @JoinColumn(name = "padre_id")
     private VoceTassonomia padre;   // null per le macrocategorie
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public TassonomiaVersione getVersione() {
-        return versione;
-    }
-
-    public void setVersione(TassonomiaVersione versione) {
-        this.versione = versione;
-    }
-
-    public LivelloTassonomia getLivello() {
-        return livello;
-    }
-
-    public void setLivello(LivelloTassonomia livello) {
-        this.livello = livello;
-    }
-
-    public String getCodice() {
-        return codice;
-    }
-
-    public void setCodice(String codice) {
-        this.codice = codice;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getDescrizione() {
-        return descrizione;
-    }
-
-    public void setDescrizione(String descrizione) {
-        this.descrizione = descrizione;
-    }
-
-    public VoceTassonomia getPadre() {
-        return padre;
-    }
-
-    public void setPadre(VoceTassonomia padre) {
-        this.padre = padre;
-    }
-
-
 }

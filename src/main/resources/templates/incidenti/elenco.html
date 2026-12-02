@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments :: head('Incidenti')}"></head>
+<body>
+<header th:replace="~{fragments :: intestazione}"></header>
+
+<main>
+    <div class="barra">
+        <h2>Incidenti</h2>
+        <a class="pulsante" th:href="@{/incidenti/nuovo}">+ Nuovo incidente</a>
+    </div>
+
+    <p th:if="${#lists.isEmpty(incidenti)}">Nessun incidente registrato.</p>
+
+    <table th:unless="${#lists.isEmpty(incidenti)}">
+        <thead>
+        <tr>
+            <th>N.</th>
+            <th>Servizio</th>
+            <th>Conoscenza</th>
+            <th>Descrizione</th>
+            <th>Stato</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${incidenti}">
+            <td><a th:href="@{/incidenti/{id}(id=${i.id})}" th:text="${i.id}">1</a></td>
+            <td th:text="${i.servizio.codice + ' – ' + i.servizio.nome}">S1</td>
+            <td th:text="${#temporals.format(i.dataOraConoscenza, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</td>
+            <td th:text="${i.descrizioneSintetica}">Descrizione</td>
+            <td><span class="stato" th:classappend="${#strings.toLowerCase(i.stato.name())}"
+                      th:text="${i.stato}">STATO</span></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
