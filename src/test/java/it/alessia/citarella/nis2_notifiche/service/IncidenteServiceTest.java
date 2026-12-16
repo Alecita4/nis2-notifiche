@@ -16,30 +16,18 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Verifica la gestione degli incidenti: registrazione, scadenze,
- * classificazione vincolata alla tassonomia, riuso dei dati fra adempimenti
- * e disponibilità delle fasi in base alla significatività.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
 class IncidenteServiceTest {
 
-    @Autowired
-    private IncidenteService service;
-    @Autowired
-    private TassonomiaService tassonomia;
-    @Autowired
-    private ServizioRepository servizi;
-    @Autowired
-    private VoceTassonomiaRepository voci;
+    @Autowired private IncidenteService service;
+    @Autowired private TassonomiaService tassonomia;
+    @Autowired private ServizioRepository servizi;
+    @Autowired private VoceTassonomiaRepository voci;
 
     private static final LocalDateTime CONOSCENZA = LocalDateTime.of(2026, 12, 1, 10, 0);
 
-    /**
-     * Dati minimi per registrare un incidente sul servizio S1.
-     */
     private DatiIncidente datiBase() {
         DatiIncidente d = new DatiIncidente();
         d.setServizioId(servizi.findByCodice("S1").orElseThrow().getId());
@@ -48,16 +36,10 @@ class IncidenteServiceTest {
         return d;
     }
 
-    /**
-     * Restituisce l'id di una voce della tassonomia attiva a partire dal suo codice.
-     */
     private Long idVoce(String codice) {
         return voci.findByVersioneIdAndCodice(tassonomia.versioneAttiva().getId(), codice)
-                .orElseThrow()
-                .getId();
+                .orElseThrow().getId();
     }
-
-    // ---------- Registrazione e significatività ----------
 
     @Test
     @DisplayName("Registrando un incidente sopra soglia, il flusso di notifica si attiva subito")
@@ -70,8 +52,6 @@ class IncidenteServiceTest {
         assertEquals(StatoIncidente.SIGNIFICATIVO, incidente.getStato());
     }
 
-    // ---------- Scadenze (VT-01, VT-02, VT-03) ----------
-
     @Test
     @DisplayName("Scadenze: pre-notifica +24h, notifica +72h, relazione finale non ancora definita")
     void scadenze() {
@@ -83,8 +63,6 @@ class IncidenteServiceTest {
         assertEquals(LocalDateTime.of(2026, 12, 4, 10, 0), s.notifica());
         assertNull(s.relazioneFinale());
     }
-
-    // ---------- Classificazione vincolata alla tassonomia (RF-06) ----------
 
     @Test
     @DisplayName("Una voce di Impact non è ammessa come tipo di minaccia")
@@ -106,8 +84,6 @@ class IncidenteServiceTest {
         assertEquals("BC:IM_AV", incidente.getImpatto().getCodice());
     }
 
-    // ---------- Riuso dei dati fra adempimenti (RF-04, RF-05) ----------
-
     @Test
     @DisplayName("Il modulo di pre-notifica non tocca i campi della relazione finale")
     void bozzaPreNotificaNonCancellaAltriCampi() {
@@ -125,8 +101,6 @@ class IncidenteServiceTest {
 
         assertEquals("Configurazione errata del bilanciatore", incidente.getCausaOriginaria());
     }
-
-    // ---------- Disponibilità delle fasi ----------
 
     @Test
     @DisplayName("Incidente non significativo: la bozza di notifica viene rifiutata")

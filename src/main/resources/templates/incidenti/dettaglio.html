@@ -85,7 +85,24 @@
                 dati</a>
         </div>
     </div>
-
+    <!-- Documenti trasmessi -->
+    <div class="riquadro" th:unless="${#lists.isEmpty(documenti)}">
+        <h3>Documenti trasmessi</h3>
+        <table>
+            <thead>
+            <tr><th>Adempimento</th><th>Versione</th><th>Trasmesso il</th><th>Impronta (inizio)</th><th>JSON</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${documenti}">
+                <td th:text="${d.tipo.etichetta}">Pre-notifica</td>
+                <td th:text="${d.versione}">1</td>
+                <td th:text="${#temporals.format(d.trasmessoIl, formato)}"></td>
+                <td><code th:text="${#strings.substring(d.hashSha256, 0, 12)} + '…'"></code></td>
+                <td><a th:href="@{/api/documenti/{id}(id=${d.id})}" target="_blank">Apri</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
     <a class="pulsante secondario" th:href="@{/incidenti}">← Torna all'elenco</a>
 </main>
 </body>

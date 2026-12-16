@@ -3,6 +3,7 @@ package it.alessia.citarella.nis2_notifiche.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Immutable;
 
 import java.time.LocalDateTime;
 
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 @Table(name = "documento")
 @Getter
 @Setter
+@Immutable
 public class Documento {
 
     @Id

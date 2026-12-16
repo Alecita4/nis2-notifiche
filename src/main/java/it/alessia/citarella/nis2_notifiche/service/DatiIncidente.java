@@ -9,9 +9,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 
-/**
- * Dati inseriti dall'operatore nei moduli dei tre adempimenti.
- */
+/** Dati inseriti dall'operatore nei moduli dei tre adempimenti. */
 @Getter
 @Setter
 public class DatiIncidente {
@@ -47,9 +45,7 @@ public class DatiIncidente {
     private String misureAdottate;
     private String misureInCorso;
 
-    /**
-     * Crea il modulo già compilato con i dati salvati (riuso fra adempimenti).
-     */
+    /** Crea il modulo già compilato con i dati salvati (riuso fra adempimenti). */
     public static DatiIncidente da(Incidente i) {
         DatiIncidente d = new DatiIncidente();
         d.servizioId = i.getServizio().getId();

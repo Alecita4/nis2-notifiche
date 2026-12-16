@@ -16,4 +16,5 @@ public interface DocumentoRepository extends JpaRepository<Documento, Long> {
     List<Documento> findByIncidenteIdOrderByIdAsc(Long incidenteId);
 
     Optional<Documento> findTopByIncidenteIdAndTipoOrderByVersioneDesc(Long incidenteId, TipoDocumento tipo);
+    long countByIncidenteIdAndTipo(Long incidenteId, TipoDocumento tipo);
 }

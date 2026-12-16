@@ -1,4 +1,3 @@
-
 package it.alessia.citarella.nis2_notifiche.service;
 
 import it.alessia.citarella.nis2_notifiche.model.*;
@@ -14,9 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Gestione degli incidenti: registrazione, bozze dei tre adempimenti (con riuso dei dati) e scadenze.
- */
+/** Gestione degli incidenti: registrazione, bozze dei tre adempimenti (con riuso dei dati) e scadenze. */
 @Service
 public class IncidenteService {
 
@@ -49,11 +46,30 @@ public class IncidenteService {
                 .orElseThrow(() -> new IllegalArgumentException("Incidente non trovato: " + id));
     }
 
+    @Transactional(readOnly = true)
+    public List<Servizio> servizi() {
+        return serviziRepo.findAll(Sort.by("codice"));
+    }
+
+    // ----- disponibilità delle fasi -----
+
+    /** Il flusso di notifica è attivo se l'incidente è significativo (o già chiuso). */
+    public boolean flussoAttivo(Incidente incidente) {
+        return incidente.getStato() == StatoIncidente.SIGNIFICATIVO
+                || incidente.getStato() == StatoIncidente.CHIUSO;
+    }
+
+    /** Notifica e relazione finale sono disponibili solo con il flusso attivo. */
+    public void verificaFaseDisponibile(Incidente incidente, TipoDocumento fase) {
+        if (fase != TipoDocumento.PRE_NOTIFICA && !flussoAttivo(incidente)) {
+            throw new IllegalStateException("L'incidente non è significativo: "
+                    + fase.getEtichetta() + " non disponibile");
+        }
+    }
+
     // ----- scrittura -----
 
-    /**
-     * RF-01 e RF-02: registra un incidente e ne valuta subito la significatività.
-     */
+    /** RF-01 e RF-02: registra un incidente e ne valuta subito la significatività. */
     @Transactional
     public Incidente registra(DatiIncidente dati) {
         Incidente incidente = new Incidente();
@@ -153,28 +169,5 @@ public class IncidenteService {
 
     private static Long id(VoceTassonomia voce) {
         return voce == null ? null : voce.getId();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Servizio> servizi() {
-        return serviziRepo.findAll(Sort.by("codice"));
-    }
-
-    /**
-     * Il flusso di notifica è attivo se l'incidente è significativo (o già chiuso).
-     */
-    public boolean flussoAttivo(Incidente incidente) {
-        return incidente.getStato() == StatoIncidente.SIGNIFICATIVO
-                || incidente.getStato() == StatoIncidente.CHIUSO;
-    }
-
-    /**
-     * Notifica e relazione finale sono disponibili solo con il flusso attivo.
-     */
-    public void verificaFaseDisponibile(Incidente incidente, TipoDocumento fase) {
-        if (fase != TipoDocumento.PRE_NOTIFICA && !flussoAttivo(incidente)) {
-            throw new IllegalStateException("L'incidente non è significativo: "
-                    + fase.getEtichetta() + " non disponibile");
-        }
     }
 }

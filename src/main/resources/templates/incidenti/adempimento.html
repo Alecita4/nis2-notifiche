@@ -171,7 +171,32 @@
         </fieldset>
 
         <button type="submit">Salva bozza</button>
+        <button type="submit"
+                th:if="${flussoAttivo and documentoTrasmesso == null}"
+                th:formaction="@{/incidenti/{id}/{p}/trasmetti(id=${incidente.id}, p=${fase.percorso})}"
+                onclick="return confirm('Il documento trasmesso non potrà più essere modificato. Confermi?')">
+            Salva e trasmetti
+        </button>
         <a class="pulsante secondario" th:href="@{/incidenti/{id}(id=${incidente.id})}">← Torna al dettaglio</a>
+        <div class="riquadro" th:if="${documentoTrasmesso != null}">
+            <h3>Documento trasmesso</h3>
+            <dl>
+                <dt>Versione</dt>
+                <dd th:text="${documentoTrasmesso.versione}">1</dd>
+                <dt>Trasmesso il</dt>
+                <dd th:text="${#temporals.format(documentoTrasmesso.trasmessoIl, formato)}"></dd>
+                <dt>Impronta SHA-256</dt>
+                <dd><code th:text="${documentoTrasmesso.hashSha256}"></code></dd>
+                <dt>Integrità</dt>
+                <dd>
+                    <span th:if="${integro}">✔ Verificata</span>
+                    <span class="scaduta" th:unless="${integro}">✖ ALTERATO</span>
+                </dd>
+            </dl>
+            <p>
+                <a th:href="@{/api/documenti/{id}(id=${documentoTrasmesso.id})}" target="_blank">Visualizza il JSON</a>            </p>
+            <p><em>Le modifiche successive ai dati non cambiano questo documento.</em></p>
+        </div>
     </form>
 </main>
 </body>

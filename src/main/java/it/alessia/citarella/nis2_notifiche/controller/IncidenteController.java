@@ -3,6 +3,7 @@ package it.alessia.citarella.nis2_notifiche.controller;
 import it.alessia.citarella.nis2_notifiche.model.Incidente;
 import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
 import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
+import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
 import it.alessia.citarella.nis2_notifiche.service.ValutatoreSignificativita;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,10 +18,12 @@ public class IncidenteController {
 
     private final IncidenteService incidenti;
     private final ValutatoreSignificativita valutatore;
+    private final TrasmissioneService trasmissioni;
 
-    public IncidenteController(IncidenteService incidenti, ValutatoreSignificativita valutatore) {
+    public IncidenteController(IncidenteService incidenti, ValutatoreSignificativita valutatore, TrasmissioneService trasmissioni) {
         this.incidenti = incidenti;
         this.valutatore = valutatore;
+        this.trasmissioni = trasmissioni;
     }
 
     /**
@@ -72,6 +75,8 @@ public class IncidenteController {
         model.addAttribute("esito", valutatore.valuta(incidente));
         model.addAttribute("scadenze", incidenti.scadenze(incidente));
         model.addAttribute("adesso", LocalDateTime.now());
+        model.addAttribute("documenti", trasmissioni.documenti(id));
         return "incidenti/dettaglio";
+
     }
 }
