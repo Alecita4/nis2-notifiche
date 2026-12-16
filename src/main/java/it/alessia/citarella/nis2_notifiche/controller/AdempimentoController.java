@@ -5,6 +5,7 @@ import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
 import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
 import it.alessia.citarella.nis2_notifiche.service.TassonomiaService;
 import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
+import it.alessia.citarella.nis2_notifiche.validazione.DocumentoIncompletoException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -105,6 +106,10 @@ public class AdempimentoController {
             redirect.addFlashAttribute("messaggio", tipo.getEtichetta()
                     + " trasmessa (simulazione) – versione " + documento.getVersione());
             return "redirect:/incidenti/" + id + "/" + fase;
+        } catch (DocumentoIncompletoException e) {
+            model.addAttribute("campiMancanti", e.getCampiMancanti());
+            prepara(model, incidenti.trova(id), tipo, dati);
+            return "incidenti/adempimento";
         } catch (IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("errore", e.getMessage());
             prepara(model, incidenti.trova(id), tipo, dati);

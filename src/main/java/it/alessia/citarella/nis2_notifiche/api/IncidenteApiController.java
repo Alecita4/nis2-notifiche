@@ -6,23 +6,29 @@ import it.alessia.citarella.nis2_notifiche.model.TipoDocumento;
 import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
 import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
 import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
+import it.alessia.citarella.nis2_notifiche.validazione.GeneratoreMatrice;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** API REST: stesse operazioni delle pagine web, in formato JSON. */
+/**
+ * API REST: stesse operazioni delle pagine web, in formato JSON.
+ */
 @RestController
 @RequestMapping("/api")
 public class IncidenteApiController {
 
     private final IncidenteService incidenti;
     private final TrasmissioneService trasmissioni;
+    private final GeneratoreMatrice matrice;
 
-    public IncidenteApiController(IncidenteService incidenti, TrasmissioneService trasmissioni) {
+    public IncidenteApiController(IncidenteService incidenti, TrasmissioneService trasmissioni,
+                                  GeneratoreMatrice matrice) {
         this.incidenti = incidenti;
         this.trasmissioni = trasmissioni;
+        this.matrice = matrice;
     }
 
     @GetMapping("/incidenti")
@@ -61,7 +67,9 @@ public class IncidenteApiController {
                 .toList();
     }
 
-    /** Il documento in formato strutturato (JSON), esattamente come è stato congelato. */
+    /**
+     * Il documento in formato strutturato (JSON), esattamente come è stato congelato.
+     */
     @GetMapping(value = "/documenti/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public String contenuto(@PathVariable Long id) {
         return trasmissioni.documento(id).getContenutoJson();
@@ -69,5 +77,13 @@ public class IncidenteApiController {
 
     private IncidenteSintesi sintesi(Incidente incidente) {
         return IncidenteSintesi.da(incidente, incidenti.scadenze(incidente));
+    }
+
+    /**
+     * Matrice campo × adempimento, generata dalle regole di validazione.
+     */
+    @GetMapping(value = "/matrice-campi", produces = "text/plain;charset=UTF-8")
+    public String matriceCampi() {
+        return matrice.markdown();
     }
 }

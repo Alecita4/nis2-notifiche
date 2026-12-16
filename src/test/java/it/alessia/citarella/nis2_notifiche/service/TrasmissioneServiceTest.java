@@ -2,6 +2,7 @@ package it.alessia.citarella.nis2_notifiche.service;
 
 import it.alessia.citarella.nis2_notifiche.model.*;
 import it.alessia.citarella.nis2_notifiche.repository.ServizioRepository;
+import it.alessia.citarella.nis2_notifiche.repository.VoceTassonomiaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,32 +10,33 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Verifica la trasmissione: ordine obbligato, immutabilità, integrità e chiusura.
- */
+/** Verifica la trasmissione: ordine obbligato, immutabilità, integrità e chiusura. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
 class TrasmissioneServiceTest {
 
-    @Autowired
-    private TrasmissioneService trasmissioni;
-    @Autowired
-    private IncidenteService incidenti;
-    @Autowired
-    private ServizioRepository servizi;
+    @Autowired private TrasmissioneService trasmissioni;
+    @Autowired private IncidenteService incidenti;
+    @Autowired private TassonomiaService tassonomia;
+    @Autowired private ServizioRepository servizi;
+    @Autowired private VoceTassonomiaRepository voci;
 
+    private Long idVoce(String codice) {
+        return voci.findByVersioneIdAndCodice(tassonomia.versioneAttiva().getId(), codice).orElseThrow().getId();
+    }
+
+    /** Registra un incidente con tutti i dati; se è significativo salva anche i campi di notifica e relazione. */
     private Incidente registra(int minutiIndisponibilita) {
-        DatiIncidente d = new DatiIncidente();
-        d.setServizioId(servizi.findByCodice("S1").orElseThrow().getId());
-        d.setDataOraConoscenza(LocalDateTime.of(2026, 12, 1, 10, 0));
-        d.setDescrizioneSintetica("Sito e-commerce irraggiungibile");
-        d.setMinutiIndisponibilita(minutiIndisponibilita);
-        return incidenti.registra(d);
+        DatiIncidente d = DatiDiProva.completi(servizi.findByCodice("S1").orElseThrow().getId(),
+                idVoce("TT:AC_NE"), idVoce("BC:IM_AV"), idVoce("BC:SE_HI"), minutiIndisponibilita);
+        Incidente incidente = incidenti.registra(d);
+        if (incidenti.flussoAttivo(incidente)) {
+            incidenti.salvaBozza(incidente.getId(), TipoDocumento.RELAZIONE_FINALE, d);
+        }
+        return incidente;
     }
 
     @Test

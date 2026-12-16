@@ -2,6 +2,7 @@ package it.alessia.citarella.nis2_notifiche.service;
 
 import it.alessia.citarella.nis2_notifiche.model.*;
 import it.alessia.citarella.nis2_notifiche.repository.DocumentoRepository;
+import it.alessia.citarella.nis2_notifiche.validazione.ValidatoreAdempimenti;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,24 +19,25 @@ import java.util.Optional;
 /** Trasmissione (simulata) degli adempimenti: ordine, copia congelata in JSON e impronta SHA-256. */
 @Service
 public class TrasmissioneService {
-
     private final IncidenteService incidenti;
     private final ValutatoreSignificativita valutatore;
     private final TassonomiaService tassonomia;
     private final DocumentoRepository documentiRepo;
     private final ObjectMapper json;
+    private final ValidatoreAdempimenti validatoreAdempimenti;
 
     @Value("${organizzazione.nome}")
     private String organizzazione;
 
     public TrasmissioneService(IncidenteService incidenti, ValutatoreSignificativita valutatore,
                                TassonomiaService tassonomia, DocumentoRepository documentiRepo,
-                               ObjectMapper json) {
+                               ObjectMapper json, ValidatoreAdempimenti validatoreAdempimenti) {
         this.incidenti = incidenti;
         this.valutatore = valutatore;
         this.tassonomia = tassonomia;
         this.documentiRepo = documentiRepo;
         this.json = json;
+        this.validatoreAdempimenti = validatoreAdempimenti;
     }
 
     /** Trasmette un adempimento: dopo questa operazione il documento non cambia più. */
@@ -43,7 +45,7 @@ public class TrasmissioneService {
     public Documento trasmetti(Long incidenteId, TipoDocumento tipo) {
         Incidente incidente = incidenti.trova(incidenteId);
         verificaOrdine(incidente, tipo);
-        // Fase 7: qui verrà aggiunto il controllo dei campi obbligatori dell'adempimento
+        validatoreAdempimenti.verifica(incidente, tipo);
 
         LocalDateTime adesso = LocalDateTime.now().withNano(0);
         int versione = (int) documentiRepo.countByIncidenteIdAndTipo(incidenteId, tipo) + 1;

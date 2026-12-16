@@ -10,6 +10,12 @@
 
     <p class="messaggio" th:if="${messaggio}" th:text="${messaggio}">Messaggio</p>
     <p class="errore" th:if="${errore}" th:text="${errore}">Errore</p>
+    <div class="errore" th:if="${campiMancanti != null}">
+        <strong>Impossibile trasmettere: completa i campi obbligatori.</strong>
+        <ul>
+            <li th:each="c : ${campiMancanti}" th:text="${c}">Campo</li>
+        </ul>
+    </div>
 
     <div class="barra">
         <h2>
