@@ -200,7 +200,10 @@
                 </dd>
             </dl>
             <p>
-                <a th:href="@{/api/documenti/{id}(id=${documentoTrasmesso.id})}" target="_blank">Visualizza il JSON</a>            </p>
+                <a th:href="@{/api/documenti/{id}(id=${documentoTrasmesso.id})}" target="_blank">Visualizza il JSON</a>
+                ·
+                <a th:href="@{/api/documenti/{id}/pdf(id=${documentoTrasmesso.id})}" target="_blank">Apri il PDF</a>
+            </p>
             <p><em>Le modifiche successive ai dati non cambiano questo documento.</em></p>
         </div>
     </form>

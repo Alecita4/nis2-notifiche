@@ -90,7 +90,7 @@
         <h3>Documenti trasmessi</h3>
         <table>
             <thead>
-            <tr><th>Adempimento</th><th>Versione</th><th>Trasmesso il</th><th>Impronta (inizio)</th><th>JSON</th></tr>
+            <tr><th>Adempimento</th><th>Versione</th><th>Trasmesso il</th><th>Impronta (inizio)</th><th>JSON</th><th>PDF</th></tr>
             </thead>
             <tbody>
             <tr th:each="d : ${documenti}">
@@ -99,6 +99,7 @@
                 <td th:text="${#temporals.format(d.trasmessoIl, formato)}"></td>
                 <td><code th:text="${#strings.substring(d.hashSha256, 0, 12)} + '…'"></code></td>
                 <td><a th:href="@{/api/documenti/{id}(id=${d.id})}" target="_blank">Apri</a></td>
+                <td><a th:href="@{/api/documenti/{id}/pdf(id=${d.id})}" target="_blank">PDF</a></td>
             </tr>
             </tbody>
         </table>

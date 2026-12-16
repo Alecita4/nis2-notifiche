@@ -5,10 +5,10 @@ import it.alessia.citarella.nis2_notifiche.model.Incidente;
 import it.alessia.citarella.nis2_notifiche.model.TipoDocumento;
 import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
 import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
+import it.alessia.citarella.nis2_notifiche.service.PdfService;
 import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
 import it.alessia.citarella.nis2_notifiche.validazione.GeneratoreMatrice;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,16 +19,17 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class IncidenteApiController {
-
     private final IncidenteService incidenti;
     private final TrasmissioneService trasmissioni;
     private final GeneratoreMatrice matrice;
+    private final PdfService pdf;
 
     public IncidenteApiController(IncidenteService incidenti, TrasmissioneService trasmissioni,
-                                  GeneratoreMatrice matrice) {
+                                  GeneratoreMatrice matrice, PdfService pdf) {
         this.incidenti = incidenti;
         this.trasmissioni = trasmissioni;
         this.matrice = matrice;
+        this.pdf = pdf;
     }
 
     @GetMapping("/incidenti")
@@ -85,5 +86,17 @@ public class IncidenteApiController {
     @GetMapping(value = "/matrice-campi", produces = "text/plain;charset=UTF-8")
     public String matriceCampi() {
         return matrice.markdown();
+    }    /** Il documento in formato stampabile (PDF), generato dal JSON congelato. */
+    @GetMapping("/documenti/{id}/pdf")
+    public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
+        Documento documento = trasmissioni.documento(id);
+        String nomeFile = documento.getTipo().getPercorso()
+                + "_incidente-" + documento.getIncidente().getId()
+                + "_v" + documento.getVersione() + ".pdf";
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline().filename(nomeFile).build().toString())
+                .body(pdf.genera(documento));
     }
 }
