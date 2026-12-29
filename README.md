@@ -139,7 +139,8 @@ nis2-notifiche/
 - [Matrice dei campi obbligatori](docs/matrice-campi.md)
 - [Scenario simulato](docs/scenario/scenario-nuvolapmi.md)
 - [Guida utente](docs/guida-utente.md)
-- Database e architettura: *in preparazione*
+- [Database: diagramma ER e dizionario dei dati](docs/database.md)
+- Architettura: *in preparazione*
 ## Fonti normative
 - Direttiva (UE) 2022/2555 (NIS2)
 - D.Lgs. 4 settembre 2024, n. 138, art. 25
