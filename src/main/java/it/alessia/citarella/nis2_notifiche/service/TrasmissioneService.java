@@ -47,6 +47,10 @@ public class TrasmissioneService {
     @Transactional
     public Documento trasmetti(Long incidenteId, TipoDocumento tipo) {
         Incidente incidente = incidenti.trova(incidenteId);
+        if (valutatore.valuta(incidente).regoleAttivate().isEmpty()) {
+            throw new IllegalStateException(
+                    "L'incidente non è significativo: non sono previsti adempimenti verso il CSIRT");
+        }
         verificaOrdine(incidente, tipo);
         validatoreAdempimenti.verifica(incidente, tipo);
 
