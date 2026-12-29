@@ -73,6 +73,19 @@ public class IncidenteApiController {
     private IncidenteSintesi sintesi(Incidente incidente) {
         return IncidenteSintesi.da(incidente, incidenti.scadenze(incidente));
     }
+    /** Riclassificazione dopo la notifica. */
+    @PostMapping("/incidenti/{id}/riclassificazione")
+    @ResponseStatus(HttpStatus.CREATED)
+    public IncidenteSintesi riclassifica(@PathVariable Long id, @RequestBody RichiestaRiclassificazione r) {
+        riclassificazioni.riclassifica(id, r.tipoMinacciaId(), r.impattoId(), r.severitaId(), r.motivazione());
+        return sintesi(incidenti.trova(id));
+    }
+
+    /** Traccia di esecuzione dell'incidente (Markdown). */
+    @GetMapping(value = "/incidenti/{id}/traccia", produces = "text/plain;charset=UTF-8")
+    public String traccia(@PathVariable Long id) {
+        return traccia.traccia(id);
+    }
 
     /**
      * Matrice campo × adempimento, generata dalle regole di validazione.
