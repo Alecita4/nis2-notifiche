@@ -2,6 +2,7 @@ package it.alessia.citarella.nis2_notifiche.service;
 
 import it.alessia.citarella.nis2_notifiche.model.*;
 import it.alessia.citarella.nis2_notifiche.repository.DocumentoRepository;
+import it.alessia.citarella.nis2_notifiche.repository.RiclassificazioneRepository;
 import it.alessia.citarella.nis2_notifiche.validazione.ValidatoreAdempimenti;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,19 +26,21 @@ public class TrasmissioneService {
     private final DocumentoRepository documentiRepo;
     private final ObjectMapper json;
     private final ValidatoreAdempimenti validatoreAdempimenti;
+    private final RiclassificazioneRepository riclassificazioniRepo;
 
     @Value("${organizzazione.nome}")
     private String organizzazione;
 
     public TrasmissioneService(IncidenteService incidenti, ValutatoreSignificativita valutatore,
                                TassonomiaService tassonomia, DocumentoRepository documentiRepo,
-                               ObjectMapper json, ValidatoreAdempimenti validatoreAdempimenti) {
+                               ObjectMapper json, ValidatoreAdempimenti validatoreAdempimenti,RiclassificazioneRepository riclassificazioniRepo) {
         this.incidenti = incidenti;
         this.valutatore = valutatore;
         this.tassonomia = tassonomia;
         this.documentiRepo = documentiRepo;
         this.json = json;
         this.validatoreAdempimenti = validatoreAdempimenti;
+        this.riclassificazioniRepo = riclassificazioniRepo;
     }
 
     /** Trasmette un adempimento: dopo questa operazione il documento non cambia più. */
@@ -52,7 +55,8 @@ public class TrasmissioneService {
         TassonomiaVersione tc = tassonomia.versioneAttiva();
 
         ContenutoDocumento contenuto = ContenutoDocumento.da(incidente, tipo, versione, adesso, organizzazione,
-                valutatore.valuta(incidente).regoleAttivate(), tc.getNome() + " " + tc.getVersione());
+                valutatore.valuta(incidente).regoleAttivate(), tc.getNome() + " " + tc.getVersione(),
+                riclassificazioniRepo.findByIncidenteIdOrderByNumeroAsc(incidenteId));
         String testoJson = json.writeValueAsString(contenuto);
 
         Documento documento = new Documento();

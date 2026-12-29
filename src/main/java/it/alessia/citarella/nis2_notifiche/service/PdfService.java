@@ -41,7 +41,9 @@ public class PdfService {
         this.json = json;
     }
 
-    /** Restituisce il PDF del documento come sequenza di byte. */
+    /**
+     * Restituisce il PDF del documento come sequenza di byte.
+     */
     public byte[] genera(Documento documento) {
         ContenutoDocumento c = json.readValue(documento.getContenutoJson(), ContenutoDocumento.class);
         TipoDocumento tipo = documento.getTipo();
@@ -114,6 +116,21 @@ public class PdfService {
                         "Misure di attenuazione adottate", testo(c.misureAdottate()),
                         "Misure di attenuazione in corso", testo(c.misureInCorso())));
             }
+            // riclassificazioni (solo relazione finale)
+            if (c.riclassificazioni() != null) {
+                for (ContenutoDocumento.VariazioneClassificazione v : c.riclassificazioni()) {
+                    pdf.add(sezione("Riclassificazione n. " + v.numero()));
+                    pdf.add(tabella(
+                            "Effettuata il", testo(v.effettuataIl()),
+                            "Motivazione", testo(v.motivazione()),
+                            "Tipo di minaccia", "da " + voce(v.tipoMinacciaPrecedente()) + " a " + voce(v.tipoMinacciaNuovo()),
+                            "Impatto", "da " + voce(v.impattoPrecedente()) + " a " + voce(v.impattoNuovo()),
+                            "Severità", "da " + voce(v.severitaPrecedente()) + " a " + voce(v.severitaNuova()),
+                            "Notifica di riferimento", "documento n. " + v.notificaRiferimentoId()
+                                    + ", versione " + v.notificaRiferimentoVersione()
+                                    + ", impronta " + v.notificaRiferimentoImpronta().substring(0, 16) + "…"));
+                }
+            }
 
             // integrità
             pdf.add(sezione("Integrità"));
@@ -154,7 +171,9 @@ public class PdfService {
         return p;
     }
 
-    /** Tabella a due colonne a partire da coppie etichetta/valore. */
+    /**
+     * Tabella a due colonne a partire da coppie etichetta/valore.
+     */
     private static PdfPTable tabella(String... coppie) {
         PdfPTable t = new PdfPTable(new float[]{35, 65});
         t.setWidthPercentage(100);

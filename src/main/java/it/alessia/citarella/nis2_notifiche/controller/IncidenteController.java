@@ -1,10 +1,7 @@
 package it.alessia.citarella.nis2_notifiche.controller;
 
 import it.alessia.citarella.nis2_notifiche.model.Incidente;
-import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
-import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
-import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
-import it.alessia.citarella.nis2_notifiche.service.ValutatoreSignificativita;
+import it.alessia.citarella.nis2_notifiche.service.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,25 +16,25 @@ public class IncidenteController {
     private final IncidenteService incidenti;
     private final ValutatoreSignificativita valutatore;
     private final TrasmissioneService trasmissioni;
+    private final RiclassificazioneService riclassificazioni;
+    private final TassonomiaService tassonomia;
 
-    public IncidenteController(IncidenteService incidenti, ValutatoreSignificativita valutatore, TrasmissioneService trasmissioni) {
+    public IncidenteController(IncidenteService incidenti, ValutatoreSignificativita valutatore,
+                               TrasmissioneService trasmissioni, RiclassificazioneService riclassificazioni,
+                               TassonomiaService tassonomia) {
         this.incidenti = incidenti;
         this.valutatore = valutatore;
         this.trasmissioni = trasmissioni;
+        this.riclassificazioni = riclassificazioni;
+        this.tassonomia = tassonomia;
     }
 
-    /**
-     * Elenco degli incidenti.
-     */
     @GetMapping
     public String elenco(Model model) {
         model.addAttribute("incidenti", incidenti.elenco());
         return "incidenti/elenco";
     }
 
-    /**
-     * Modulo vuoto per un nuovo incidente.
-     */
     @GetMapping("/nuovo")
     public String nuovo(Model model) {
         DatiIncidente dati = new DatiIncidente();
@@ -47,13 +44,8 @@ public class IncidenteController {
         return "incidenti/nuovo";
     }
 
-    /**
-     * Riceve il modulo, registra l'incidente e lo valuta (RF-01, RF-02).
-     */
     @PostMapping
-    public String registra(@ModelAttribute("dati") DatiIncidente dati,
-                           Model model,
-                           RedirectAttributes redirect) {
+    public String registra(@ModelAttribute("dati") DatiIncidente dati, Model model, RedirectAttributes redirect) {
         try {
             Incidente incidente = incidenti.registra(dati);
             redirect.addFlashAttribute("messaggio", "Incidente registrato e valutato.");
@@ -65,9 +57,6 @@ public class IncidenteController {
         }
     }
 
-    /**
-     * Dettaglio: dati, esito della valutazione e scadenze.
-     */
     @GetMapping("/{id}")
     public String dettaglio(@PathVariable Long id, Model model) {
         Incidente incidente = incidenti.trova(id);
@@ -76,7 +65,12 @@ public class IncidenteController {
         model.addAttribute("scadenze", incidenti.scadenze(incidente));
         model.addAttribute("adesso", LocalDateTime.now());
         model.addAttribute("documenti", trasmissioni.documenti(id));
+        // riclassificazione (Fase 9)
+        model.addAttribute("riclassificazioni", riclassificazioni.storico(id));
+        model.addAttribute("riclassificabile", riclassificazioni.riclassificabile(id));
+        model.addAttribute("tipiMinaccia", tassonomia.valoriTipoMinacciaPerPredicato());
+        model.addAttribute("impatti", tassonomia.valoriImpatto());
+        model.addAttribute("livelliSeverita", tassonomia.valoriSeverita());
         return "incidenti/dettaglio";
-
     }
 }

@@ -9,9 +9,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-/** Fornisce le voci di tassonomia ammesse e verifica che una classificazione sia valida (RF-06). */
+/**
+ * Fornisce le voci di tassonomia ammesse e verifica che una classificazione sia valida (RF-06).
+ */
 @Service
 @Transactional(readOnly = true)
 public class TassonomiaService {
@@ -42,11 +47,17 @@ public class TassonomiaService {
 
     // ----- voci da mostrare nei menu -----
 
-    public List<VoceTassonomia> valoriTipoMinaccia() { return valori(prefissoTipoMinaccia); }
+    public List<VoceTassonomia> valoriTipoMinaccia() {
+        return valori(prefissoTipoMinaccia);
+    }
 
-    public List<VoceTassonomia> valoriImpatto() { return valori(prefissoImpatto); }
+    public List<VoceTassonomia> valoriImpatto() {
+        return valori(prefissoImpatto);
+    }
 
-    public List<VoceTassonomia> valoriSeverita() { return valori(prefissoSeverita); }
+    public List<VoceTassonomia> valoriSeverita() {
+        return valori(prefissoSeverita);
+    }
 
     private List<VoceTassonomia> valori(String prefisso) {
         return vociRepo.findByVersioneIdAndLivelloAndCodiceStartingWithOrderByCodice(
@@ -55,13 +66,21 @@ public class TassonomiaService {
 
     // ----- controllo delle scelte -----
 
-    public VoceTassonomia tipoMinaccia(Long id) { return verifica(id, prefissoTipoMinaccia, "tipo di minaccia"); }
+    public VoceTassonomia tipoMinaccia(Long id) {
+        return verifica(id, prefissoTipoMinaccia, "tipo di minaccia");
+    }
 
-    public VoceTassonomia impatto(Long id) { return verifica(id, prefissoImpatto, "impatto"); }
+    public VoceTassonomia impatto(Long id) {
+        return verifica(id, prefissoImpatto, "impatto");
+    }
 
-    public VoceTassonomia severita(Long id) { return verifica(id, prefissoSeverita, "severità"); }
+    public VoceTassonomia severita(Long id) {
+        return verifica(id, prefissoSeverita, "severità");
+    }
 
-    /** Accetta solo un VALORE della tassonomia attiva appartenente alla parte prevista; null = non scelto. */
+    /**
+     * Accetta solo un VALORE della tassonomia attiva appartenente alla parte prevista; null = non scelto.
+     */
     private VoceTassonomia verifica(Long id, String prefisso, String campo) {
         if (id == null) {
             return null;
@@ -75,5 +94,15 @@ public class TassonomiaService {
             throw new IllegalArgumentException("La voce " + voce.getCodice() + " non è ammessa come " + campo);
         }
         return voce;
+    }
+
+    /**
+     * Valori di Threat Type raggruppati per predicato (es. "Malicious Code"), per i menu a sezioni.
+     */
+    public Map<String, List<VoceTassonomia>> valoriTipoMinacciaPerPredicato() {
+        return valoriTipoMinaccia().stream().collect(Collectors.groupingBy(
+                v -> v.getPadre().getNome(),
+                LinkedHashMap::new,
+                Collectors.toList()));
     }
 }

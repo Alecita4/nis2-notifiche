@@ -3,11 +3,9 @@ package it.alessia.citarella.nis2_notifiche.api;
 import it.alessia.citarella.nis2_notifiche.model.Documento;
 import it.alessia.citarella.nis2_notifiche.model.Incidente;
 import it.alessia.citarella.nis2_notifiche.model.TipoDocumento;
-import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
-import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
-import it.alessia.citarella.nis2_notifiche.service.PdfService;
-import it.alessia.citarella.nis2_notifiche.service.TrasmissioneService;
+import it.alessia.citarella.nis2_notifiche.service.*;
 import it.alessia.citarella.nis2_notifiche.validazione.GeneratoreMatrice;
+import lombok.AllArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,19 +16,15 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api")
+@AllArgsConstructor
 public class IncidenteApiController {
     private final IncidenteService incidenti;
     private final TrasmissioneService trasmissioni;
     private final GeneratoreMatrice matrice;
     private final PdfService pdf;
+    private final RiclassificazioneService riclassificazioni;
+    private final TracciaService traccia;
 
-    public IncidenteApiController(IncidenteService incidenti, TrasmissioneService trasmissioni,
-                                  GeneratoreMatrice matrice, PdfService pdf) {
-        this.incidenti = incidenti;
-        this.trasmissioni = trasmissioni;
-        this.matrice = matrice;
-        this.pdf = pdf;
-    }
 
     @GetMapping("/incidenti")
     public List<IncidenteSintesi> elenco() {

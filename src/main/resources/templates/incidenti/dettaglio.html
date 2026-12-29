@@ -103,6 +103,82 @@
             </tr>
             </tbody>
         </table>
+        <p><a th:href="@{/api/incidenti/{id}/traccia(id=${incidente.id})}" target="_blank">Traccia di esecuzione</a></p>
+    </div>
+    <!-- Riclassificazione (Fase 9) -->
+    <div class="riquadro" th:if="${riclassificabile or !#lists.isEmpty(riclassificazioni)}">
+        <h3>Classificazione e riclassificazioni</h3>
+        <p class="errore" th:if="${erroreRiclassificazione}" th:text="${erroreRiclassificazione}">Errore</p>
+
+        <p>
+            <strong>Classificazione attuale:</strong>
+            <span th:text="${incidente.tipoMinaccia != null} ? ${incidente.tipoMinaccia.nome + ' (' + incidente.tipoMinaccia.codice + ')'} : '—'"></span> ·
+            <span th:text="${incidente.impatto != null} ? ${incidente.impatto.nome + ' (' + incidente.impatto.codice + ')'} : '—'"></span> ·
+            <span th:text="${incidente.severita != null} ? ${incidente.severita.nome + ' (' + incidente.severita.codice + ')'} : '—'"></span>
+        </p>
+
+        <!-- Storico -->
+        <table th:unless="${#lists.isEmpty(riclassificazioni)}">
+            <thead>
+            <tr><th>N.</th><th>Effettuata il</th><th>Da</th><th>A</th><th>Motivazione</th><th>Notifica di riferimento</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${riclassificazioni}">
+                <td th:text="${r.numero}">1</td>
+                <td th:text="${#temporals.format(r.effettuataIl, formato)}"></td>
+                <td>
+                    <span th:text="${r.tipoMinacciaPrecedente != null} ? ${r.tipoMinacciaPrecedente.codice} : '—'"></span><br>
+                    <span th:text="${r.impattoPrecedente != null} ? ${r.impattoPrecedente.codice} : '—'"></span><br>
+                    <span th:text="${r.severitaPrecedente != null} ? ${r.severitaPrecedente.codice} : '—'"></span>
+                </td>
+                <td>
+                    <span th:text="${r.tipoMinacciaNuovo.codice}"></span><br>
+                    <span th:text="${r.impattoNuovo.codice}"></span><br>
+                    <span th:text="${r.severitaNuova.codice}"></span>
+                </td>
+                <td th:text="${r.motivazione}"></td>
+                <td th:text="'Documento n. ' + ${r.notificaRiferimento.id} + ', versione ' + ${r.notificaRiferimento.versione}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Modulo di riclassificazione -->
+        <form th:if="${riclassificabile}" th:action="@{/incidenti/{id}/riclassificazione(id=${incidente.id})}" method="post">
+            <h4>Nuova riclassificazione</h4>
+            <p><em>La notifica già trasmessa non verrà modificata: la riclassificazione sarà registrata
+                e riportata nella relazione finale.</em></p>
+            <label>Tipo di minaccia
+                <select name="tipoMinacciaId" required>
+                    <optgroup th:each="gruppo : ${tipiMinaccia}" th:label="${gruppo.key}">
+                        <option th:each="v : ${gruppo.value}" th:value="${v.id}"
+                                th:text="${v.nome + ' (' + v.codice + ')'}"
+                                th:selected="${incidente.tipoMinaccia != null and v.id == incidente.tipoMinaccia.id}">Valore</option>
+                    </optgroup>
+                </select>
+            </label>
+            <label>Impatto
+                <select name="impattoId" required>
+                    <option th:each="v : ${impatti}" th:value="${v.id}"
+                            th:text="${v.nome + ' (' + v.codice + ')'}"
+                            th:selected="${incidente.impatto != null and v.id == incidente.impatto.id}">Valore</option>
+                </select>
+            </label>
+            <label>Severità
+                <select name="severitaId" required>
+                    <option th:each="v : ${livelliSeverita}" th:value="${v.id}"
+                            th:text="${v.nome + ' (' + v.codice + ')'}"
+                            th:selected="${incidente.severita != null and v.id == incidente.severita.id}">Valore</option>
+                </select>
+            </label>
+            <label>Motivazione (obbligatoria)
+                <textarea name="motivazione" rows="3" required minlength="10"
+                          placeholder="Es. l'analisi forense ha individuato un ransomware sul server di posta"></textarea>
+            </label>
+            <button type="submit"
+                    onclick="return confirm('La riclassificazione verrà registrata in modo permanente. Confermi?')">
+                Registra la riclassificazione
+            </button>
+        </form>
     </div>
     <a class="pulsante secondario" th:href="@{/incidenti}">← Torna all'elenco</a>
 </main>

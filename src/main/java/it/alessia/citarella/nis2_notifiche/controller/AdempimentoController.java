@@ -1,6 +1,9 @@
 package it.alessia.citarella.nis2_notifiche.controller;
 
-import it.alessia.citarella.nis2_notifiche.model.*;
+import it.alessia.citarella.nis2_notifiche.model.Documento;
+import it.alessia.citarella.nis2_notifiche.model.Incidente;
+import it.alessia.citarella.nis2_notifiche.model.Risposta;
+import it.alessia.citarella.nis2_notifiche.model.TipoDocumento;
 import it.alessia.citarella.nis2_notifiche.service.DatiIncidente;
 import it.alessia.citarella.nis2_notifiche.service.IncidenteService;
 import it.alessia.citarella.nis2_notifiche.service.TassonomiaService;
@@ -10,11 +13,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Moduli guidati dei tre adempimenti: pre-notifica, notifica, relazione finale.
@@ -75,7 +73,7 @@ public class AdempimentoController {
         model.addAttribute("scadenze", incidenti.scadenze(incidente));
         model.addAttribute("servizi", incidenti.servizi());
         model.addAttribute("risposte", Risposta.values());
-        model.addAttribute("tipiMinaccia", raggruppaPerPredicato(tassonomia.valoriTipoMinaccia()));
+        model.addAttribute("tipiMinaccia", tassonomia.valoriTipoMinacciaPerPredicato());
         model.addAttribute("impatti", tassonomia.valoriImpatto());
         model.addAttribute("livelliSeverita", tassonomia.valoriSeverita());
         Documento trasmesso = trasmissioni.trasmesso(incidente.getId(), fase).orElse(null);
@@ -86,15 +84,7 @@ public class AdempimentoController {
     /**
      * Raggruppa i 62 valori di Threat Type sotto il nome del loro predicato (es. "Malicious Code").
      */
-    private Map<String, List<VoceTassonomia>> raggruppaPerPredicato(List<VoceTassonomia> valori) {
-        return valori.stream().collect(Collectors.groupingBy(
-                v -> v.getPadre().getNome(),
-                LinkedHashMap::new,
-                Collectors.toList()));
-        /** Salva i dati del modulo e trasmette l'adempimento (simulazione). */
 
-
-    }
     @PostMapping("/trasmetti")
     public String trasmetti (@PathVariable Long id, @PathVariable String fase,
                              @ModelAttribute("dati") DatiIncidente dati,
